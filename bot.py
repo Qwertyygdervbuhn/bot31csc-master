@@ -1,19 +1,14 @@
 import time
-
 import requests
 import random
 
 bot_key = '7961400746:AAE45MYuhn6oQEV7ZhMkrk8fh53Pfa2-cXg'
-
 url = f"https://api.telegram.org/bot{bot_key}/"  # don't forget to change the token!
 
 
 def last_update(request):
     response = requests.get(request + 'getUpdates')
-    # TODO: Uncomment just for local testing
-    # print(response)
     response = response.json()
-    # print(response)
     results = response['result']
     total_updates = len(results) - 1
     return results[total_updates]
@@ -36,37 +31,70 @@ def send_message(chat, text):
 
 
 def main():
-    try:
-        update_id = last_update(url)['update_id']
-        while True:
-            # pythonanywhere
-            time.sleep(3)
-            update = last_update(url)
-            if update_id == update['update_id']:
-                if get_message_text(update).lower() == 'hi' or get_message_text(
-                        update).lower() == 'hello' or get_message_text(update).lower() == 'hey':
-                    send_message(get_chat_id(update), 'Greetings! Type "Dice" to roll the dice!')
-                elif get_message_text(update).lower() == 'qa24':
-                    send_message(get_chat_id(update), 'Python')
-                elif get_message_text(update).lower() == 'gin':
-                    send_message(get_chat_id(update), 'Finish')
-                    break
-                elif get_message_text(update).lower() == 'python':
-                    send_message(get_chat_id(update), 'version 3.10')
-                elif get_message_text(update).lower() == 'dice':
-                    _1 = random.randint(1, 6)
-                    _2 = random.randint(1, 6)
-                    send_message(get_chat_id(update),
-                                 'You have ' + str(_1) + ' and ' + str(_2) + '!\nYour result is ' + str(_1 + _2) + '!')
-                else:
-                    send_message(get_chat_id(update), 'Sorry, I don\'t understand you :(')
-                update_id += 1
-    except KeyboardInterrupt:
-        print('\nБот зупинено')
+    update_id = last_update(url)['update_id']
+    while True:
+        time.sleep(3)
+        update = last_update(url)
+        if update_id == update['update_id']:
+            text = get_message_text(update).lower()
+            chat_id = get_chat_id(update)
+
+            if text in ['hi', 'hello', 'hey', 'привет']:
+                send_message(chat_id, 'Салем! Черкани /help, чтобы увидеть, что я умею')
+            elif text == 'csc31':
+                send_message(chat_id, 'Python')
+            elif text == 'python':
+                send_message(chat_id, 'Версия 3.14 🐍')
+            elif text == 'dice':
+                _1 = random.randint(1, 6)
+                _2 = random.randint(1, 6)
+                send_message(chat_id, f'Ты выбросил {_1} и {_2}!\nИтого: {_1 + _2} 🎲')
+
+            # Новая команда /help
+            elif text == '/help':
+                help_text = (
+                    "🛠 *Доступные команды:*\n\n"
+                    "/help — показать все команды\n"
+                    "/mood — узнать моё настроение \n"
+                    "/rest —  узнать как себя чувсвую \n"
+                    "/advice — получить совет от бота ️\n"
+                    "dice — бросить кости 🎲\n"
+                )
+                send_message(chat_id, help_text)
+
+            elif text == '/mood':
+                moods = [
+                    "Дайте чашечку кофе.",
+                    "Нормально. Перезагрузился, теперь снова живой.",
+                    "Хочу спать.",
+                    "В ударе! Как студент за 3 часа до дедлайна!",
+                    " Сплю, не мешай... "
+                ]
+                send_message(chat_id, random.choice(moods))
+
+            elif text == '/rest':
+                rests = [
+                    "Сегодня я не работаю, лень.",
+                    "‍Не хочу работать. Подожди до завтра.",
+                    " Ну сказал же, жди завтра :)"
+                ]
+                send_message(chat_id, random.choice(rests))
+
+            elif text == '/advice':
+                advices = [
+                    "Не делай сегодня то, что можно отложить на после дедлайна",
+                    "Если я работаю - не спрашивай как я работаю. Я сам не знаю",
+                    "Сохраняй код,не забывай",
+                    "Не пиши комментарии в коде. Пусть тот кто читает,страдает",
+                    "Пей энергетики. Или кофе. Или оба сразу"
+                ]
+                send_message(chat_id, random.choice(advices))
+
+            else:
+                send_message(chat_id, 'Сорян, не пониманте. черкани /help для списка команд.')
+
+            update_id += 1
 
 
-# print(__name__)
 if __name__ == '__main__':
     main()
-# print(__name__)
-# print('HELLO') #При подключении файла как бибилиотеки import bot, в другой .py файл проекта, этот код будет запускатся при включении того, другого файла
